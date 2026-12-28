@@ -59,13 +59,8 @@ PinchArea {
     // password and Connect).
     signal wifiCodeOpened(var network)
 
-    // Viewfinder swipes: up/down flips front and rear. (Left/right used to
-    // switch photo and video; the PHOTO | VIDEO tabs do that now.)
-    function flipCamera() {
-        if (!camera2BottomDeck.active || !captureView || captureView.captureBusy || captureView.recording) return
-        // The same flip as the deck's button, in photo and video.
-        cameraSwitchButtons.flip()
-    }
+    // Viewfinder swipes do nothing: camera flipping is the deck button
+    // and photo/video is the PHOTO | VIDEO tabs.
 
     function selectCaptureMode(mode) {
         if (!captureView || captureView.captureBusy || captureView.recording) return
@@ -1041,12 +1036,10 @@ PinchArea {
                 var dx = mouseX - pressX, dy = mouseY - pressY
                 if (Math.max(Math.abs(dx), Math.abs(dy)) < Theme.itemSizeSmall) return
                 if (Math.abs(dy) > 1.5 * Math.abs(dx)) {
+                    // Vertical swipe: nothing (flip is the deck button).
                     swiped = true
-                    overlay.flipCamera()
                 } else if (Math.abs(dx) > 1.5 * Math.abs(dy)) {
-                    // Horizontal swipes do nothing: PHOTO | VIDEO is the
-                    // only photo/video switch. Still mark it as a swipe so
-                    // onClicked does not set a focus point.
+                    // Horizontal swipe: nothing (PHOTO | VIDEO tabs only).
                     swiped = true
                 }
             }
