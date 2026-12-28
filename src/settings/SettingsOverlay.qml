@@ -59,8 +59,8 @@ PinchArea {
     // password and Connect).
     signal wifiCodeOpened(var network)
 
-    // Viewfinder swipes: up/down flips front and rear (photo mode), left/right
-    // switches photo and video.
+    // Viewfinder swipes: up/down flips front and rear. (Left/right used to
+    // switch photo and video; the PHOTO | VIDEO tabs do that now.)
     function flipCamera() {
         if (!camera2BottomDeck.active || !captureView || captureView.captureBusy || captureView.recording) return
         // The same flip as the deck's button, in photo and video.
@@ -1044,9 +1044,10 @@ PinchArea {
                     swiped = true
                     overlay.flipCamera()
                 } else if (Math.abs(dx) > 1.5 * Math.abs(dy)) {
+                    // Horizontal swipes do nothing: PHOTO | VIDEO is the
+                    // only photo/video switch. Still mark it as a swipe so
+                    // onClicked does not set a focus point.
                     swiped = true
-                    // Like Android: swiping left moves on to video.
-                    overlay.selectCaptureMode(dx < 0 ? "video" : "image")
                 }
             }
 
@@ -1227,7 +1228,7 @@ PinchArea {
             }
 
             function simpleCamera2ItemKeys() {
-                var keys = [ "timer", "ratio" ]
+                var keys = [ "timer" ]
                 if (rawFilesAvailable) keys.push("rawSave")
                 keys.push("advanced")
                 keys.push("grid")
@@ -1263,7 +1264,7 @@ PinchArea {
             }
 
             function rawItemKeys() {
-                var keys = [ "timer", "ratio" ]
+                var keys = [ "timer" ]
                 if (rawFilesAvailable) keys.push("rawSave")
                 keys = keys.concat([ "advanced", "speed", "size", "quality", "timeout" ])
                 if (camera2FocusSupported) {
@@ -1290,7 +1291,7 @@ PinchArea {
             }
 
             function camera2JpegItemKeys() {
-                var keys = [ "timer", "ratio", "advanced", "speed", "size", "quality" ]
+                var keys = [ "timer", "advanced", "speed", "size", "quality" ]
                 if (camera2FocusSupported) {
                     keys.push("focus")
                 }
@@ -1314,7 +1315,6 @@ PinchArea {
                 case "iso": return isoSettingComponent
                 case "filter": return filterSettingComponent
                 case "advanced": return advancedModeSettingComponent
-                case "ratio": return aspectSettingComponent
                 case "codec": return videoCodecSettingComponent
                 case "resolution": return videoResolutionSettingComponent
                 case "frameRate": return videoFrameRateSettingComponent
@@ -1608,22 +1608,6 @@ PinchArea {
                         value: modelData
                         icon: Settings.colorFiltersIcon(modelData)
                     }
-                }
-            }
-
-            Component {
-                id: aspectSettingComponent
-                TextSettingMenu {
-                    width: grid.menuWidth
-                    //% "Photo aspect ratio"
-                    title: qsTrId("procam-settings-photo-aspect-ratio")
-                    header: upperHeader
-                    settings: Settings.mode
-                    property: "aspectRatio"
-                    //% "Ratio"
-                    caption: qsTrId("procam-settings-ratio")
-                    valueLabel: function(value) { return value === CameraConfigs.AspectRatio_16_9 ? "16:9" : "4:3" }
-                    model: [ CameraConfigs.AspectRatio_4_3, CameraConfigs.AspectRatio_16_9 ]
                 }
             }
 
