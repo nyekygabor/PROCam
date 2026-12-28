@@ -54,7 +54,6 @@ PinchArea {
 
     property real currentZoom: 1
     property real maximumZoom: 1
-    signal zoomPresetRequested(real value)
     // A Wi-Fi network QR code was tapped (the capture overlay offers Copy
     // password and Connect).
     signal wifiCodeOpened(var network)
@@ -395,26 +394,8 @@ PinchArea {
                 ? captureView.camera2Viewfinder.histogram : []
     }
 
-    // 1x / 2x presets just above the shutter deck (left of it in landscape).
-    // Positioned with x/y: anchors toggled per orientation can briefly
-    // combine right and horizontalCenter, which QML rejects, stranding the
-    // pill off screen after a few rotations.
-    ZoomSwitch {
-        x: overlay.isPortrait ? camera2BottomDeck.x + (camera2BottomDeck.width - width) / 2
-                              : camera2BottomDeck.x - width - Theme.paddingMedium
-        y: overlay.isPortrait ? captureModeTabs.y - height - Theme.paddingSmall
-                              : camera2BottomDeck.y + (camera2BottomDeck.height - height) / 2
-        width: implicitWidth
-        height: implicitHeight
-        z: 2
-        visible: camera2BottomDeck.active && !!captureView
-                 && (captureView._camera2ViewfinderActive || camera2BottomDeck.video)
-                 && overlay.maximumZoom >= 2 && overlay.settingsOpacity < 0.5
-        enabled: !!captureView && !captureView.captureBusy
-        zoom: overlay.currentZoom
-        presets: overlay.maximumZoom >= 4 ? [1, 2, 4] : [1, 2]
-        onSelected: overlay.zoomPresetRequested(value)
-    }
+    // 1x / 2x / 4x zoom presets removed: pinch zoom is the only zoom
+    // control now (CaptureOverlay.onPinchUpdated).
 
     // PHOTO | VIDEO: above the shutter deck and Pro's chips in photo mode
     // (inside the shutter column's top in landscape), near the bottom edge

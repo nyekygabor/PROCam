@@ -29,9 +29,6 @@ SettingsOverlay {
     readonly property real camera2MaximumZoom: Settings.camera2MaximumZoom()
     currentZoom: captureView._camera2PreviewActive ? captureView.camera2Zoom : camera.digitalZoom
     maximumZoom: zoomController.limit
-    // The 1x / 2x presets work in Normal mode too.
-    onZoomPresetRequested: zoomController.setDirect(value)
-
     function cancelZoom() {
         zoomController.cancel()
     }
