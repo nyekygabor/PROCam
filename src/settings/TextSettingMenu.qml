@@ -25,11 +25,14 @@ SettingsMenu {
 
         Label {
             anchors.centerIn: parent
-            width: parent.width - 2 * Theme.paddingSmall
+            width: parent.width - Theme.paddingSmall
             horizontalAlignment: Text.AlignHCenter
             truncationMode: TruncationMode.Fade
             color: Theme.lightPrimaryColor
-            font.pixelSize: Theme.fontSizeExtraSmall
+            // Long labels ("Balanced") do not fit the square button at
+            // fontSizeExtraSmall; drop a size for them instead of fading.
+            font.pixelSize: text.length > 6 ? Theme.fontSizeTiny
+                                             : Theme.fontSizeExtraSmall
             font.bold: true
             text: menu.valueLabel ? menu.valueLabel(modelData) : modelData
         }
