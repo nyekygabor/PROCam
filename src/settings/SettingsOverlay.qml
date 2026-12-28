@@ -481,34 +481,6 @@ PinchArea {
         visible: camera2BottomDeck.active && opacity > 0.0 && (!recording || torchAvailable)
         Behavior on opacity { FadeAnimation {} }
 
-        // The switch fits only while it ends before the right-hand chips.
-        // During a lens switch the viewfinder drops briefly and rightRow
-        // shrinks, so rightRow.x jumps right and the condition passes
-        // transiently. Require the viewfinder to be active and the
-        // condition to hold continuously for 250 ms before showing;
-        // hide immediately when it stops holding.
-        readonly property bool modeSwitchFits: !camera2BottomDeck.video
-            && !!captureView && captureView._camera2ViewfinderActive
-            && menuChip.width + leftRow.spacing + modeSwitch.implicitWidth
-               + Theme.paddingMedium <= rightRow.x
-        property bool modeSwitchSettled: false
-        onModeSwitchFitsChanged: {
-            if (modeSwitchFits) {
-                modeSwitchSettleTimer.start()
-            } else {
-                modeSwitchSettleTimer.stop()
-                modeSwitchSettled = false
-            }
-        }
-
-        Timer {
-            id: modeSwitchSettleTimer
-
-            interval: 250
-            repeat: false
-            onTriggered: modeSwitchSettled = true
-        }
-
         Row {
             id: leftRow
 
@@ -524,22 +496,6 @@ PinchArea {
                 height: parent.height
                 enabled: !overlay.inButtonLayout
                 onClicked: overlay.topMenuOpen = true
-            }
-
-            // Normal hides the histogram and exposure readouts; Pro shows them all.
-            // Shown only after modeSwitchFits has held continuously (see the
-            // settle timer on floatingTopBar): the two rows are anchored to
-            // the two edges, so on a narrow screen they would be drawn over
-            // each other, and rightRow.x jumps transiently on a lens switch
-            // (Pro stays in the ⋯ menu).
-            ModeSwitch {
-                id: modeSwitch
-
-                height: parent.height
-                visible: modeSwitchSettled
-                enabled: !captureView.captureBusy
-                pro: Settings.global.advancedMode
-                onSelected: Settings.global.advancedMode = pro
             }
         }
 
