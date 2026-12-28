@@ -482,6 +482,8 @@ PinchArea {
         Behavior on opacity { FadeAnimation {} }
 
         Row {
+            id: leftRow
+
             anchors.left: parent.left
             height: parent.height
             spacing: Theme.paddingMedium
@@ -489,15 +491,24 @@ PinchArea {
 
             // Opens the settings panel (formerly a tap on the strip above the viewfinder).
             FloatingChip {
+                id: menuChip
+
                 height: parent.height
                 enabled: !overlay.inButtonLayout
                 onClicked: overlay.topMenuOpen = true
             }
 
             // Normal hides the histogram and exposure readouts; Pro shows them all.
+            // Shown only while it ends before the right-hand chips: the two
+            // rows are anchored to the two edges, so on a narrow screen they
+            // would be drawn over each other (Pro stays in the ⋯ menu).
             ModeSwitch {
+                id: modeSwitch
+
                 height: parent.height
                 visible: !camera2BottomDeck.video
+                         && menuChip.width + leftRow.spacing + modeSwitch.implicitWidth
+                            + Theme.paddingMedium <= rightRow.x
                 enabled: !captureView.captureBusy
                 pro: Settings.global.advancedMode
                 onSelected: Settings.global.advancedMode = pro
@@ -505,6 +516,8 @@ PinchArea {
         }
 
         Row {
+            id: rightRow
+
             anchors.right: parent.right
             height: parent.height
             spacing: Theme.paddingMedium
