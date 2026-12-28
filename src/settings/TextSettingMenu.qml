@@ -29,14 +29,15 @@ SettingsMenu {
             horizontalAlignment: Text.AlignHCenter
             truncationMode: TruncationMode.Fade
             color: Theme.lightPrimaryColor
-            // Long labels ("Balanced", 9 chars) still overflow the square
-            // button at fontSizeTiny; shrink them well below it.
+            // Size the label to the button it lives in: bold glyphs run
+            // ~0.58 * pixelSize wide on average, so pick the largest size
+            // that fits the label width, capped at fontSizeExtraSmall.
+            // "Balanced" (9 chars) in a ~76 px column needs ~12 px.
             readonly property string labelText: menu.valueLabel
                                                 ? menu.valueLabel(modelData)
                                                 : modelData
-            font.pixelSize: labelText.length > 8 ? Theme.fontSizeTiny * 0.7
-                              : labelText.length > 6 ? Theme.fontSizeTiny
-                              : Theme.fontSizeExtraSmall
+            font.pixelSize: Math.min(Theme.fontSizeExtraSmall,
+                                     Math.max(9, width / Math.max(1, labelText.length * 0.58)))
             font.bold: true
             text: labelText
         }
