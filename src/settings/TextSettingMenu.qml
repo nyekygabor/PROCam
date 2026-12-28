@@ -29,14 +29,16 @@ SettingsMenu {
             horizontalAlignment: Text.AlignHCenter
             truncationMode: TruncationMode.Fade
             color: Theme.lightPrimaryColor
-            // Long labels ("Balanced", 9 chars) do not fit the square
-            // button even at fontSizeTiny; shrink further for them
-            // instead of letting them fade.
-            font.pixelSize: text.length > 8 ? Theme.fontSizeTiny * 0.85
-                              : text.length > 6 ? Theme.fontSizeTiny
+            // Long labels ("Balanced", 9 chars) still overflow the square
+            // button at fontSizeTiny; shrink them well below it.
+            readonly property string labelText: menu.valueLabel
+                                                ? menu.valueLabel(modelData)
+                                                : modelData
+            font.pixelSize: labelText.length > 8 ? Theme.fontSizeTiny * 0.7
+                              : labelText.length > 6 ? Theme.fontSizeTiny
                               : Theme.fontSizeExtraSmall
             font.bold: true
-            text: menu.valueLabel ? menu.valueLabel(modelData) : modelData
+            text: labelText
         }
     }
 }
